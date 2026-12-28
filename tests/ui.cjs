@@ -54,7 +54,12 @@ const assert = require('node:assert/strict'),
     await p.click('[data-a=cards]');
     await shot('narrow');
     await fits(p);
-    let fails = 0;
+    await p.getByText('WEB-142',{exact:true}).click();
+    const example = 'https://faro.example.invalid/browse/WEB-142';
+    await p.getByRole('button',{name:'Seleccionar enlace'}).click();
+    assert.equal(await p.locator('[data-link]').inputValue(),example);
+    await p.keyboard.press('Escape');
+    let fails = 0, denied = false, firstIssue = 'ABC-1';
     const api = async ({ path, method, query }) => {
       assert.equal(method, 'GET');
       assert(
@@ -80,7 +85,7 @@ const assert = require('node:assert/strict'),
       if (path.endsWith('/issue')) {
         if (fails) return { status: fails, body: 'texto privado' };
         const issue = (done) => ({
-          key: done ? 'ABC-2' : 'ABC-1',
+          key: done ? 'ABC-2' : firstIssue,
           fields: {
             summary: done ? 'Cambios aceptados' : '<b>Prueba</b>',
             assignee: { accountId: 'user1', displayName: 'Ana M.' },
@@ -104,6 +109,7 @@ const assert = require('node:assert/strict'),
     h = await mount(p, {
       handler: api,
       settings: { 'points-field': 'customfield_8' },
+      denyClipboard: () => denied,
     });
     const f = h.frame;
     await f.waitForSelector('.card');
@@ -114,7 +120,24 @@ const assert = require('node:assert/strict'),
     await fits(f);
     await shot('host');
     await f.click('[data-index="1"]');
+    const clips = () => h.messages.filter(m => m.type === 'clipboard-write').map(m => m.payload.text);
+    assert.deepEqual(clips(), []);
+    const url = 'https://equipo.atlassian.net/browse/ABC-2';
+    assert.equal(await f.locator('[data-link]').inputValue(),url);
+    await shot('link');
+    await fits(f);
+    await f.getByRole('button', {name:'Copiar para Team Spaces'}).click();
+    await f.getByText('Enlace copiado.', {exact:true}).waitFor();
+    assert.deepEqual(clips(), [url]);
+    denied = true;
+    await f.getByRole('button', {name:'Copiar para Team Spaces'}).click();
+    await f.getByText('Copia la selección manualmente.', {exact:true}).waitFor();
+    assert.equal(await f.locator('[data-link]').evaluate(t =>
+      document.activeElement===t && t.selectionStart===0 && t.selectionEnd===t.value.length),true);
+    assert.equal(h.requests.length,4);
+    denied = false;
     await f.click('[data-a="open"]');
+    assert.equal(h.messages.filter(m=>m.type==='open-url').at(-1).payload.url,url);
     await h.recycle();
     await f.locator('dialog[open]').waitFor({state:'detached'});
     await f.getByText('ABC-1', {exact:true}).waitFor();
@@ -130,9 +153,14 @@ const assert = require('node:assert/strict'),
     await f.getByText('WEB-142',{exact:true}).click();
     await f.getByText('Validar las fechas de entrada y salida', { exact:true }).last().waitFor();
     assert.equal(await f.locator('[data-a="open"]').count(), 0);
+    await f.getByRole('button', {name:'Copiar para Team Spaces'}).click();
+    await f.getByText('Enlace copiado.', {exact:true}).waitFor();
+    assert.deepEqual(clips(), [url,url,example]);
     await f.click('[data-a="close"]');
     await f.selectOption('#sprint', '4');
-    await f.getByText('WEB-201', { exact:true }).waitFor();
+    await f.getByText('WEB-201', { exact:true }).click();
+    assert.equal(await f.locator('[data-link]').count(),0);
+    await f.click('[data-a=close]');
     await fits(f);
     await f.getByRole('button', { name:'Salir del ejemplo' }).click();
     await f.getByText('Conecta tu tablero', {exact:true}).waitFor();
@@ -149,9 +177,25 @@ const assert = require('node:assert/strict'),
     await h.reconnect();
     await f.getByText('ABC-1', {exact:true}).waitFor();
     assert.equal(await f.locator('dialog[open]').count(), 0);
-    assert(!((await f.locator('body').textContent()).includes('WEB-142')));
+    assert(!((await f.locator('#root').textContent()).includes('WEB-142')));
+    assert.equal(await f.locator('dialog').textContent(),'');
     assert.equal(await f.locator('[data-a="sample"]').count(),0);
     assert.equal(h.requests.length, calls + 4);
+    for (const site of ['equipo.atlassian.net.invalid', 'equipo.atlassian.net\n']) {
+      await h.setSettings({site});
+      await f.getByText('ABC-2', {exact:true}).click();
+      await f.getByText(/Configura el dominio/).waitFor();
+      assert.equal(await f.locator('[data-link]').count(),0);
+      assert.equal(await f.locator('[data-a=open]').count(),0);
+      await f.click('[data-a=close]');
+    }
+    firstIssue = 'ABC-1\n';
+    await h.setSettings({site:'equipo.atlassian.net'});
+    await f.getByText(/Respuesta de Jira incompleta/).waitFor();
+    assert.equal(await f.locator('.card').count(),0);
+    firstIssue = 'ABC-1';
+    await f.click('[data-a=refresh]');
+    await f.getByText('ABC-2', {exact:true}).waitFor();
     fails = 403;
     await f.click('[data-a="refresh"]');
     await f.getByText('No se pudo consultar Jira').waitFor();

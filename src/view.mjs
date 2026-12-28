@@ -1,3 +1,5 @@
+import { issueLink } from './link.mjs';
+
 const $ = (i) => document.getElementById(i),
   root = $('root'),
   dlg = $('detail');
@@ -77,7 +79,8 @@ export function setup(ready, valid, onSample) {
 }
 const pick = (id, label, arr, current) =>
   `<label><span>${label}</span><select id="${id}" aria-label="${label}" ${!arr.length ? 'disabled' : ''}>${arr.length ? arr.map((p) => `<option value="${esc(p.id)}" ${p.id === current ? 'selected' : ''}>${esc(p.name)}</option>`).join('') : '<option>Sin opciones</option>'}</select></label>`;
-export function view(api, { preferred = '', open = null, demo = false, onExit = null } = {}) {
+export function view(api, { preferred = '', site = '', open = null, copy = null,
+  demo = false, onExit = null } = {}) {
   let disposed = false,
     revision = 0,
     boards = [],
@@ -269,7 +272,8 @@ export function view(api, { preferred = '', open = null, demo = false, onExit = 
   }
   function detail(i) {
     if (!i) return;
-    const valid = open && /^[a-zA-Z][a-zA-Z0-9_]*-\d+$/.test(i.key);
+    const url = issueLink(site, i.key, demo);
+    const valid = url && open && !demo;
     dlg.innerHTML = `<div class="apart"><span class="key">${type(i.type)}${esc(i.key)}</span>${btn('close', icon('close'), '', 'aria-label="Cerrar"')}</div>
   <h2 id="tit">${esc(i.title)}</h2>${i.flagged ? '<div class="warning">Esta tarea tiene una marca de Jira o un estado de bloqueo.</div>' : ''}
   <dl>${[
@@ -284,12 +288,41 @@ export function view(api, { preferred = '', open = null, demo = false, onExit = 
         `<div class="apart"><dt>${k}</dt><dd>${esc(v || '–')}</dd></div>`,
     )
     .join('')}</dl>
-  ${valid ? btn('open', 'Abrir en Jira ' + icon('link'), 'go') : '<p class="sub">' + (demo ? 'Vista de ejemplo con datos ficticios.' : 'Configura el dominio del sitio en los ajustes de Sprint View para poder abrir la tarea.') + '</p>'}`;
+  ${valid ? btn('open', 'Abrir en Jira ' + icon('link'), 'go') : '<p class="sub">' + (demo ? 'Vista de ejemplo con datos ficticios.' : 'Configura el dominio del sitio y revisa la clave de la tarea para abrir el enlace.') + '</p>'}
+  ${url ? `<section class="share">
+    <label>Enlace de la tarea<textarea rows="2" data-link readonly spellcheck="false">${esc(url)}</textarea></label>
+    ${btn('copy', copy ? 'Copiar para Team Spaces' : 'Seleccionar enlace')}
+    <p role="status"></p>
+    <p class="sub">${demo ? 'Enlace de práctica. ' : 'Comprueba el sitio antes de compartir. '}Pega solo este enlace en «Enlace a Jira u otra tarea». El equipo lo verá cuando guardes la tarea compartida.</p>
+  </section>` : ''}`;
+    if (url) {
+      const button = dlg.querySelector('[data-a=copy]');
+      const link = dlg.querySelector('[data-link]');
+      const status = dlg.querySelector('[role=status]');
+      const select = () => {
+        if (!link.isConnected || !dlg.open) return;
+        link.focus();
+        link.select();
+        status.textContent = 'Copia la selección manualmente.';
+      };
+      button.onclick = async () => {
+        if (!copy) return select();
+        button.disabled = true;
+        try {
+          await copy(url);
+          status.textContent = 'Enlace copiado.';
+        } catch {
+          select();
+        } finally {
+          button.disabled = false;
+        }
+      };
+    }
     dlg.querySelector('[data-a=close]').onclick = () => dlg.close();
     if (valid)
       dlg.querySelector('[data-a=open]').onclick = async (e) => {
         try {
-          await open(i.key);
+          await open(url);
         } catch {
           e.target.textContent = 'No se pudo abrir Jira';
         }

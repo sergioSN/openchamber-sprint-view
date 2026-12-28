@@ -248,3 +248,8 @@ test('Descarta páginas de tableros que dicen ser las últimas sin incluir el to
   const { client } = fixture([ok({ values: [{ id: 1 }], total: 6, isLast: true })]);
   await assert.rejects(client.boards(), /incompleta/);
 });
+
+test('Reject control characters before normalizing incoming issue keys', async () => {
+  for (const key of ['ABC-1\n', '\tABC-1', 'A\u202eBC-1', 'ABC-1\ufeff', ' ABC-1'])
+    await assert.rejects(fixture([ok({ issues: [item(key)] })]).client.load(11,7), /incompleta/);
+});

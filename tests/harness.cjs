@@ -119,6 +119,8 @@ async function mount(page, opts = {}) {
     if (type === 'hello') return ready();
     if (!id) return null;
     const result = (data) => host({ type: 'result', id, ...data });
+    if (type === 'clipboard-write' && opts.denyClipboard?.())
+      return result({ ok:false, code:'NOT_GRANTED', error:'Clipboard unavailable' });
     if (type !== 'request') return result({ ok: true });
     requests.push(payload);
     if (!connected)

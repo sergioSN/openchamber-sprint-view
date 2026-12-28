@@ -573,6 +573,39 @@ dd {
 dt {
   color: var(--sub);
 }
+.share {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.share label {
+  display: block;
+  min-width: 0;
+}
+.share textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  resize: vertical;
+  background: var(--tint);
+  color: var(--ink);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  font: inherit;
+}
+.share button {
+  justify-content: center;
+}
+.share [role=status]:empty {
+  display: none;
+}
+.share .sub {
+  color: var(--sub);
+}
 .example {
   margin: 24px auto 0;
   max-width: 325px;

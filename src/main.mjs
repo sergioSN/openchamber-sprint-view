@@ -11,11 +11,9 @@ let connection = {},
   schedule;
 const sync = () => {
   const cloud = (settings['cloud-id'] || '').trim().toLowerCase();
-  const site = (settings.site || '')
-    .trim()
-    .toLowerCase()
-    .replace(/^https:\/\//, '')
-    .replace(/\/$/, '');
+  const site = typeof settings.site === 'string' && /^[a-zA-Z0-9.:/-]+$/.test(settings.site)
+    ? settings.site.toLowerCase().replace(/^https:\/\//, '').replace(/\/$/, '')
+    : '';
   const preferred = (settings['board-id'] || '').trim();
   const opt = {
     metadata: settings.metadata === 'true',
@@ -29,6 +27,10 @@ const sync = () => {
   active = undefined;
   // Discard the old panel immediately, even during a fast reconnect.
   const current = ++revision;
+  const copy = async url => {
+    if (current !== revision) throw Error('Ha cambiado la conexión.');
+    await host.writeClipboard(url);
+  };
   clearTimeout(schedule);
   schedule = setTimeout(() => {
     if (current !== revision) return;
@@ -43,7 +45,7 @@ const sync = () => {
         active = undefined;
         setup(ready, valid, () => {
           if (current !== revision || active) return;
-          active = view(sampleBoard(), { demo: true, onExit: showSetup });
+          active = view(sampleBoard(), { demo: true, onExit: showSetup, copy });
         });
       };
       showSetup();
@@ -65,13 +67,11 @@ const sync = () => {
         query,
       });
     };
-    const open = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.atlassian\.net$/.test(
-      site,
-    )
-      ? (id) =>
-          host.openUrl('https://' + site + '/browse/' + encodeURIComponent(id))
-      : null;
-    active = view(makeClient(request, opt), { preferred, open });
+    const open = async url => {
+      if (current !== revision || !connection.connected) throw Error('Ha cambiado la conexión.');
+      await host.openUrl(url);
+    };
+    active = view(makeClient(request, opt), { preferred, site, open, copy });
   }, 20);
 };
 host.onReady((ctx) => {
