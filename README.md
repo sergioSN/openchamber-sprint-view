@@ -2,7 +2,17 @@
 
 [Español](README.es.md) · [Install](#install-and-connect) · [Read scopes](#read-scopes) · [Build and test](#build-and-test)
 
-See the active sprint on a Jira Cloud Scrum board. Check delivery by issue count and story points, filter by assignee, and open flagged issues from the panel. Sprint View 0.1.0 is a read-only prototype for OpenChamber 2.11.1 or later. Each person connects their own Atlassian account. The panel currently uses Spanish labels.
+See the active sprint on a Jira Cloud Scrum board. Check delivery by issue count and story points, filter by assignee, and open flagged issues from the panel. Sprint View 0.1.1 is a read-only prototype for OpenChamber 2.11.1 or later. Each person connects their own Atlassian account. The panel currently uses Spanish labels.
+
+## Try a sprint before connecting Jira
+
+After installation, choose **Ver sprint de ejemplo** on the connection screen. On **Faro Digital**, switch between the two sample sprints or filter by person. **Plataforma** has no active sprint. **Salir del ejemplo** brings you back. The walkthrough uses fictional data and makes no Jira requests. Connecting an account with a valid Cloud ID switches to its live board.
+
+## Optional Team Spaces handoff
+
+Open **WEB-142** in the sample or any valid issue in a connected board. Check the link before choosing **Copiar para Team Spaces**. In the live view, the optional site domain must match the site of your **Cloud ID**. The panel cannot check that pairing. The sample only offers a link for **WEB-142**, which points to a reserved practice address.
+
+Only the issue URL is copied. If copying is unavailable, copy the selected text manually. Paste it into **Enlace a Jira u otra tarea** on a new or existing Team Spaces task. Check who can see that board before saving. The link can reveal the site and issue key. Sharing the URL does not grant access to Jira. Clear the clipboard when finished. You can use Sprint View independently.
 
 ## If you already use the Jira extension
 
@@ -12,7 +22,7 @@ Sprint View adds a team progress summary, search and cards grouped by status. Yo
 
 ## Install and connect
 
-1. In OpenChamber, open **Settings → Extensions → Add**. Use this repository's Git URL or select `openchamber-sprint-view-0.1.0.zip` from [a local build](#build-and-test). Check the requested integration before confirming.
+1. In OpenChamber, open **Settings → Extensions → Add**. Use this repository's Git URL or select `openchamber-sprint-view-0.1.1.zip` from [a local build](#build-and-test). Check the requested integration before confirming.
 2. Sign in to your Jira site. Replace YOUR-SITE in `https://YOUR-SITE.atlassian.net/_edge/tenant_info` with the site's name. Copy the `cloudId` UUID.
 3. In **Settings → Extensions → Sprint View**, paste the **Cloud ID**. To enable **Abrir en Jira**, also enter the domain of the same site, for example `team.atlassian.net`. To open a specific board by default, enter the number after `/boards/` in its URL.
 4. If your organization permits it, create a [scoped Atlassian API token](https://id.atlassian.com/manage-profile/security/api-tokens) for Jira with the [read scopes](#read-scopes) below. See Atlassian's [token management guide](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/) for creation and revocation.
@@ -69,6 +79,6 @@ pnpm run test:web
 
 - `pnpm run bundle` tests the client, builds the panel, updates license notices, validates the package with the SDK and writes the installation ZIP and its SHA-256 checksum to `dist/`.
 - `pnpm run test:web` checks the UI in Chromium with a simulated host. If your browser is outside `/usr/bin/chromium`, set `CHROMIUM_PATH`.
-- Open `dist/demo-sprint.html` to try the filters and cards offline with fictional data. The demo stays outside the installation ZIP.
+- Open `dist/demo-sprint.html` to try the filters and cards offline with fictional data. This separate HTML file uses the same sample as the installable ZIP.
 
 To check a live connection, compare the visible issues and points with the same Jira board under the same account. Automated tests use simulated Jira responses.

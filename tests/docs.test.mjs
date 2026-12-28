@@ -17,3 +17,20 @@ test('English is the default and both guides document the same read permissions 
     assert.doesNotMatch(text, /\bnpm (?:ci|run|install|test)\b/);
   }
 });
+
+test('The offline demo and optional handoff keep scope and ZIP versions clear', async () => {
+  const pkg = JSON.parse(await readFile('package.json','utf8'));
+  assert.deepEqual(pkg.openchamber.contributes.capabilities, []);
+  assert.equal(pkg.openchamber.contributes.integration.token.apiOrigin, 'https://api.atlassian.com');
+  const site = pkg.openchamber.contributes.settings.flatMap(section=>section.fields).find(f=>f.id==='site');
+  for (const word of ['mostrar', 'abrir', 'copiar', 'Cloud ID']) assert.ok(site.description.includes(word),word);
+  for (const suffix of ['.md','.es.md']) {
+    const guide = await readFile('README'+suffix, 'utf8');
+    for (const term of ['Ver sprint de ejemplo', 'Salir del ejemplo', 'WEB-142',
+      'Copiar para Team Spaces', 'Enlace a Jira u otra tarea', 'demo-sprint.html',
+      pkg.name + '-' + pkg.version + '.zip', 'Cloud ID'])
+      assert.ok(guide.includes(term), suffix+' · '+term);
+    const doc = await readFile('docs/index'+suffix, 'utf8');
+    assert.ok(doc.includes('../README'+suffix));
+  }
+});
