@@ -63,15 +63,21 @@ const avatar = (i) => {
   const n = Array.from(who(i)).reduce((a, c) => a + c.charCodeAt(0), 0) % 5;
   return `<span aria-hidden="true" class="avatar a${n}">${esc(initials)}</span>`;
 };
-const top = (demo) =>
-  `<div class="top"><div class="flex brand">${icon('board')} Sprint View <span class="slash">/</span> <span>Jira</span></div><div class="flex meta">${demo ? 'Demo · Datos ficticios' : 'Jira Cloud · Solo lectura'}</div></div>`;
-export function setup(ready, valid) {
+const top = (demo, onExit) =>
+  `<div class="top"><div class="flex brand">${icon('board')} Sprint View <span class="slash">/</span> <span>Jira</span></div><div class="flex meta"><span>${demo ? 'Demo · Datos ficticios' : 'Jira Cloud · Solo lectura'}</span>${onExit ? btn('exit', 'Salir del ejemplo') : ''}</div></div>`;
+export function setup(ready, valid, onSample) {
   dlg.close();
-  root.innerHTML = `${top(false)}<section class="empty"><h2>Conecta tu tablero</h2><p>${valid ? '✓ Sitio configurado.' : 'En <b>Ajustes → Extensiones → Sprint View</b> indica el Cloud ID del sitio. Puedes consultarlo en <code>https://tu-sitio.atlassian.net/_edge/tenant_info</code>.'}</p><p>${ready ? '✓ Credenciales guardadas en OpenChamber.' : 'En <b>Ajustes → Integraciones → Sprint View</b> conecta tu correo de Atlassian y un token de API de lectura con ámbitos. Si la conexión se ha interrumpido, comprueba el identificador de sitio y vuelve a conectar.'}</p><p>Los permisos necesarios figuran en la guía del ZIP. Solo se consulta Jira Software Cloud.</p></section>`;
+  root.innerHTML = `${top(false)}<section class="empty"><h2>Conecta tu tablero</h2>
+    <p>${valid ? '✓ Sitio configurado.' : 'En <b>Ajustes → Extensiones → Sprint View</b> indica el Cloud ID del sitio. Puedes consultarlo en <code>https://tu-sitio.atlassian.net/_edge/tenant_info</code>.'}</p>
+    <p>${ready ? '✓ Credenciales guardadas en OpenChamber.' : 'En <b>Ajustes → Integraciones → Sprint View</b> conecta tu correo de Atlassian y un token de API de lectura con ámbitos. Si la conexión se ha interrumpido, comprueba el identificador de sitio y vuelve a conectar.'}</p>
+    <p>Los permisos necesarios figuran en la guía del ZIP. Solo se consulta Jira Software Cloud.</p>
+    <div class="example">${btn('sample', icon('board') + 'Ver sprint de ejemplo', 'go')}<p>Dos sprints ficticios. Sin conexión a Jira.</p></div>
+  </section>`;
+  root.querySelector('[data-a=sample]').onclick = onSample;
 }
 const pick = (id, label, arr, current) =>
   `<label><span>${label}</span><select id="${id}" aria-label="${label}" ${!arr.length ? 'disabled' : ''}>${arr.length ? arr.map((p) => `<option value="${esc(p.id)}" ${p.id === current ? 'selected' : ''}>${esc(p.name)}</option>`).join('') : '<option>Sin opciones</option>'}</select></label>`;
-export function view(api, { preferred = '', open = null, demo = false } = {}) {
+export function view(api, { preferred = '', open = null, demo = false, onExit = null } = {}) {
   let disposed = false,
     revision = 0,
     boards = [],
@@ -98,7 +104,7 @@ export function view(api, { preferred = '', open = null, demo = false } = {}) {
   function shell(loading = false) {
     dlg.close();
     root.innerHTML =
-      top(demo) +
+      top(demo, onExit) +
       `<div class="wrap"><div class="bar">${pick('board', 'Tablero', boards, board)}${pick('sprint', 'Sprint activo', sprints, sprint)}${btn('refresh', icon('refresh') + '<span>Actualizar</span>', 'refreshBtn', `aria-label="Actualizar" title="Actualizar tablero" ${loading ? 'disabled' : ''}`)}</div><div id="content"></div></div>`;
     if (loading) empty('Consultando el tablero…');
   }
@@ -309,6 +315,7 @@ export function view(api, { preferred = '', open = null, demo = false } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     const a = b.dataset.a;
+    if (a === 'exit' && onExit) return onExit();
     if (a === 'refresh') {
       refresh(board, sprint);
       return;

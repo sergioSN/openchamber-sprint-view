@@ -573,6 +573,15 @@ dd {
 dt {
   color: var(--sub);
 }
+.example {
+  margin: 24px auto 0;
+  max-width: 325px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.example p {
+  font-size: 13px;
+}
 .go {
   justify-content: center;
   background: var(--accent);
