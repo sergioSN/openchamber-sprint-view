@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: false
+# This exact SDK release was already pinned and integrity-checked before the migration.
+minimumReleaseAgeExclude:
+  - '@openchamber/sdk@2.11.1'
