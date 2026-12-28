@@ -7,5 +7,6 @@ and read the shared rules before editing. Use `ship-change` for substantial chan
 - Keep Sprint View installable independently. It uses OpenChamber's SDK and individual credentials managed by the host. Only issue GET requests to the configured Jira Cloud site through the SDK. Keep the demo offline.
 - Do not persist tokens, issue data or user identities. Use synthetic data for tests and images. Never report partial results as a complete sprint.
 - Edit `src/`, `tests/`, `scripts/` and static assets in `panel/`. Regenerate and commit `panel/main.js` and `NOTICE` for Git installation.
-- With Node.js 24.10 or later, run `npm ci --include=optional --ignore-scripts`, `npm run bundle` and `npm run test:web`. Chromium is required for UI tests.
-- Keep the interface and documentation in Spanish. Use atomic conventional commits in English. Publish only with authorization.
+- With Node.js 24.10 or later and pnpm 12.30.1, run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm run bundle` and `pnpm run test:web`. Chromium is required for UI tests.
+- Keep Spanish interface labels. Write documentation in English by default and maintain a matching Spanish `.es.md` guide. Link the two versions.
+- Use atomic conventional commits in English. Publish only with authorization.
