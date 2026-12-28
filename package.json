@@ -1,0 +1,97 @@
+{
+  "name": "openchamber-sprint-view",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vista del sprint activo de un tablero de Jira Cloud. Solo lectura.",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": {
+      "openchamber": ">=2.11.1"
+    },
+    "id": "sprint-view",
+    "name": "Sprint View",
+    "icon": "panel/icon.svg",
+    "contributes": {
+      "panel": {
+        "entry": "panel/index.html",
+        "mobile": true
+      },
+      "page": true,
+      "capabilities": [],
+      "integration": {
+        "name": "Sprint View",
+        "description": "Visualiza los sprints activos de Jira Software Cloud con un token de API de lectura con ámbitos.",
+        "token": {
+          "apiOrigin": "https://api.atlassian.com",
+          "scheme": "basic",
+          "usernameLabel": "Correo de Atlassian"
+        }
+      },
+      "settings": [
+        {
+          "title": "Jira Software Cloud",
+          "fields": [
+            {
+              "id": "cloud-id",
+              "type": "text",
+              "label": "Cloud ID",
+              "description": "Identificador del sitio de Jira (UUID). Disponible en https://TU-SITIO.atlassian.net/_edge/tenant_info. No escribas aquí ninguna credencial."
+            },
+            {
+              "id": "site",
+              "type": "text",
+              "label": "Dominio para abrir tareas (opcional)",
+              "description": "Ejemplo: equipo.atlassian.net. Se utiliza únicamente al pulsar Abrir en Jira."
+            },
+            {
+              "id": "board-id",
+              "type": "text",
+              "label": "ID del tablero Scrum preferido (opcional)",
+              "description": "Número que aparece tras /boards/ en la URL de Jira. Puedes cambiar de tablero en la vista."
+            },
+            {
+              "id": "points-field",
+              "label": "Campo de puntos (opcional)",
+              "description": "Ejemplo: customfield_10016. Debe ser el campo numérico de puntos de tu tablero.",
+              "type": "text"
+            },
+            {
+              "id": "flag-field",
+              "label": "Campo de impedimentos (opcional)",
+              "description": "ID del campo de marcas de Jira. Ejemplo: customfield_10021.",
+              "type": "text"
+            },
+            {
+              "id": "metadata",
+              "type": "boolean",
+              "label": "Consultar configuración y catálogo de campos",
+              "description": "Actívalo solo si el token admite los ámbitos adicionales indicados en la guía.",
+              "default": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "bundle": "npm test && npm run build && node scripts/bundle.mjs",
+    "test:web": "npm run build && node tests/ui.cjs"
+  },
+  "devDependencies": {
+    "@openchamber/sdk": "2.11.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "fflate": "0.8.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sergioSN/openchamber-sprint-view.git"
+  },
+  "engines": {
+    "node": ">=24.10.0"
+  }
+}
