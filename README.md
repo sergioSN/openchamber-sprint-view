@@ -1,25 +1,27 @@
-# Sprint View · Jira Cloud
+# Sprint View for OpenChamber
 
-Prototipo 0.1.0 de solo lectura para OpenChamber 2.11.1 o posterior y Jira Software Cloud. Consulta el avance por tareas y puntos, filtra por persona y revisa los impedimentos desde el panel. Puedes instalar la extensión por sí sola. Cada usuario conecta su propia cuenta de Jira.
+[Español](README.es.md) · [Install](#install-and-connect) · [Read scopes](#read-scopes) · [Build and test](#build-and-test)
 
-## Si ya tienes la extensión Jira de pgquiles
+See the active sprint on a Jira Cloud Scrum board. Check delivery by issue count and story points, filter by assignee, and open flagged issues from the panel. Sprint View 0.1.0 is a read-only prototype for OpenChamber 2.11.1 or later. Each person connects their own Atlassian account. The panel currently uses Spanish labels.
 
-En [Jira 0.6.0](https://github.com/pgquiles/openchamber-jira/blob/v0.6.0/README.md) puedes ver las tareas del sprint desde **Issues and PRs**. Pulsa **Ctrl+K** y luego **B** (en Mac, **⌘K** y luego **B**). Selecciona **Jira → Todos los grupos** y elige el sprint activo que aparece bajo tu tablero Scrum. Para incluir las tareas terminadas y las de otras personas, selecciona **Todos** en Estado y **Cualquiera** en Personas.
+## If you already use the Jira extension
 
-Sprint View es independiente. Añade una vista del avance del equipo por tareas y puntos, con búsqueda, filtros y tarjetas agrupadas por estado. Puedes usar cualquiera de las dos extensiones por separado.
+[Jira 0.6.0](https://github.com/pgquiles/openchamber-jira/blob/v0.6.0/README.md) also lists sprint issues in **Issues and PRs**. Press **Ctrl+K**, then **B** (on macOS, **⌘K**, then **B**). Open **Jira → All groups** and select the active sprint under a Scrum board. Set the status filter to **All** and the people filter to **Anyone** to include completed work and other assignees.
 
-## Instalar Sprint View
+Sprint View adds a team progress summary, search and cards grouped by status. You can install either extension independently.
 
-1. En OpenChamber, ve a **Ajustes → Extensiones → Añadir** y selecciona `openchamber-sprint-view-0.1.0.zip`. Revisa la integración y confirma la instalación.
-2. Con la sesión de Jira iniciada, abre `https://TU-SITIO.atlassian.net/_edge/tenant_info` sustituyendo TU-SITIO por el nombre de tu sitio. Copia el valor de `cloudId`, un identificador de tipo UUID.
-3. En **Ajustes → Extensiones → Sprint View**, pega el **Cloud ID**. Opcionalmente indica el dominio del mismo sitio, por ejemplo `equipo.atlassian.net`, para habilitar **Abrir en Jira**. Si quieres que se abra un tablero concreto, indica el número que sigue a `/boards/` en su URL.
-4. Si la política de tu organización lo permite, crea un [token de API de Atlassian con ámbitos](https://id.atlassian.com/manage-profile/security/api-tokens) para Jira. Selecciona solo los permisos de lectura indicados abajo. Consulta la [guía de Atlassian](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/) para crear o revocar el token.
-5. En **Ajustes → Integraciones → Sprint View**, introduce el correo de tu cuenta de Atlassian y el token. Usa únicamente el formulario de integración para las credenciales. OpenChamber gestiona esta conexión independientemente de otras extensiones de Jira.
-6. Abre **Sprint View** y elige el tablero Scrum. Si hay varios sprints activos, elige el que quieras consultar. Pulsa **Actualizar** para volver a consultar Jira.
+## Install and connect
 
-## Permisos de lectura
+1. In OpenChamber, open **Settings → Extensions → Add**. Use this repository's Git URL or select `openchamber-sprint-view-0.1.0.zip` from [a local build](#build-and-test). Check the requested integration before confirming.
+2. Sign in to your Jira site. Replace YOUR-SITE in `https://YOUR-SITE.atlassian.net/_edge/tenant_info` with the site's name. Copy the `cloudId` UUID.
+3. In **Settings → Extensions → Sprint View**, paste the **Cloud ID**. To enable **Abrir en Jira**, also enter the domain of the same site, for example `team.atlassian.net`. To open a specific board by default, enter the number after `/boards/` in its URL.
+4. If your organization permits it, create a [scoped Atlassian API token](https://id.atlassian.com/manage-profile/security/api-tokens) for Jira with the [read scopes](#read-scopes) below. See Atlassian's [token management guide](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/) for creation and revocation.
+5. In **Settings → Integrations → Sprint View**, enter the email address of your Atlassian account and the token. Use only the integration form for credentials. OpenChamber manages this connection independently of other Jira extensions.
+6. Open **Sprint View** and select a Scrum board. If several sprints are active, pick one. Select **Actualizar** to refresh.
 
-El modo básico utiliza los siguientes ámbitos para [consultar tableros, sprints y tareas](https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/).
+## Read scopes
+
+The basic view uses the following scopes to [read boards, sprints and issues](https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/).
 
 - `read:board-scope:jira-software`
 - `read:project:jira`
@@ -27,13 +29,13 @@ El modo básico utiliza los siguientes ámbitos para [consultar tableros, sprint
 - `read:issue-details:jira`
 - `read:jql:jira`
 
-Los permisos efectivos también dependen del acceso de la cuenta al tablero, al filtro, a los proyectos y a las tareas.
+Your Jira account also needs access to the board, its filter, the projects and the issues.
 
-### Puntos e impedimentos opcionales
+### Optional story points and flags
 
-Si conoces los identificadores de los campos, indica el campo numérico de puntos y el de impedimentos en los ajustes de Sprint View. Tienen el formato `customfield_10016`. La numeración depende del sitio. Los valores manuales se aplican a todos los tableros que abras y tienen prioridad sobre la detección automática.
+If you know the field IDs, enter the numeric story point field and the flag field in Sprint View settings. An ID looks like `customfield_10016`. The numbers vary by site. Manual values apply to every board you open and take precedence over automatic detection.
 
-De forma predeterminada está desactivada la opción **Consultar configuración y catálogo de campos**. Actívala para intentar detectar los campos solo si tu organización autoriza también estos ámbitos de lectura de la [configuración del tablero](https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/) y del [catálogo de campos](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-fields/#api-rest-api-3-field-get).
+**Consultar configuración y catálogo de campos** is off by default. To try automatic detection, turn it on only if your organization approves the following additional scopes for [board configuration](https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/) and the [field catalog](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-fields/#api-rest-api-3-field-get).
 
 - `read:board-scope.admin:jira-software`
 - `read:field:jira`
@@ -41,32 +43,32 @@ De forma predeterminada está desactivada la opción **Consultar configuración 
 - `read:project-category:jira`
 - `read:field-configuration:jira`
 
-## Cómo leer el panel
+## Reading the panel
 
-- **Cobertura.** Solo se muestran las tareas visibles para tu cuenta que pertenecen al tablero y al sprint seleccionados. Si varios equipos comparten sprint, el filtro del tablero puede dejar fuera tareas de otros equipos.
-- **Avance.** El porcentaje es la proporción de tareas cuya categoría de estado en Jira es Hecho (`done`), incluidas las canceladas si Jira las clasifica así. Los filtros locales mantienen el total del equipo. Las columnas corresponden a estados con tareas visibles. Pueden diferir de las columnas personalizadas del tablero original.
-- **Puntos.** La primera cifra suma los puntos de las tareas terminadas y la segunda suma todos los puntos disponibles. Un guion indica que falta la estimación. Una estimación de cero se conserva.
-- **Con aviso.** Muestra tareas con una marca visible de Jira, con el campo de impedimento activo o con un estado de bloqueo reconocido. No se analizan vínculos de dependencia entre tareas.
-- **Detalle.** Abre una tarjeta para consultar responsable, prioridad, tipo, estado y puntos. Con el dominio configurado puedes abrir la tarea en Jira.
+- **Coverage** includes issues visible to your account that belong to both the selected board and sprint. A board filter can exclude work from other teams sharing the sprint.
+- **Avance** counts issues in Jira's Done status category (`done`), including cancelled issues if Jira classifies them that way. Local filters keep the team total. Columns show the statuses of visible issues and may differ from the board's custom columns.
+- **Puntos** shows completed points followed by the total available estimate. A dash means an estimate is missing. Zero remains zero.
+- **Con aviso** includes issues with a visible flag, an active impediment field or a recognized blocked status. The panel does not analyze issue dependency links.
+- Open a card for its assignee, priority, type, status and points. With the site domain configured, you can open the issue in Jira.
 
-## Conexión y límites
+## Connection and limits
 
-La extensión solicita operaciones GET a través de OpenChamber bajo `https://api.atlassian.com/ex/jira/{cloudId}`. El panel no recibe el token ni guarda copias locales de las tareas. Esta versión no admite Jira Data Center.
+Sprint View requests GET operations through OpenChamber under `https://api.atlassian.com/ex/jira/{cloudId}`. The token stays with the host. The panel keeps issues in memory only. This version supports Jira Cloud. Jira Data Center requires a different connection.
 
-En caso de error 401, revisa el sitio, el correo, los ámbitos y la caducidad del token. Vuelve a conectar la integración si OpenChamber la ha desconectado. Si recibes un 403, comprueba los permisos del tablero y de los proyectos. Ante un 429, espera antes de actualizar. Si una consulta supera 2.000 elementos o 100 páginas, o hay duplicados durante la paginación, vuelve a consultar o abre Jira para evitar interpretar un total parcial.
+For a 401, check the site, email, scopes and token expiry. Reconnect if OpenChamber disconnected the integration. For a 403, check board and project permissions. For a 429, wait before refreshing. If a query exceeds 2,000 items or 100 pages, or pagination returns duplicates, retry or open Jira to avoid using a partial total.
 
-## Desarrollo y comprobaciones
+## Build and test
 
-Desde la raíz del repositorio, con Node.js 24.10 o posterior y Chromium disponible, ejecuta estos comandos.
+Use Node.js 24.10 or later, pnpm 12.30.1 and Chromium. If you have Corepack, run `corepack enable pnpm` once to use the version pinned in `package.json`. Run these commands from the repository root.
 
 ```sh
-npm ci --include=optional --ignore-scripts
-npm run bundle
-npm run test:web
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run bundle
+pnpm run test:web
 ```
 
-- `npm run bundle` prueba el cliente, compila el panel, actualiza los avisos de licencia, valida el paquete con el SDK y escribe el ZIP instalable y su suma SHA-256 en `dist/`.
-- `npm run test:web` comprueba la interfaz con Chromium y un anfitrión simulado. Si el navegador está fuera de `/usr/bin/chromium`, indica su ruta en `CHROMIUM_PATH`.
-- Abre `dist/demo-sprint.html` para probar filtros y tarjetas sin conexión con datos ficticios. El modo de demostración se genera fuera del ZIP instalable.
+- `pnpm run bundle` tests the client, builds the panel, updates license notices, validates the package with the SDK and writes the installation ZIP and its SHA-256 checksum to `dist/`.
+- `pnpm run test:web` checks the UI in Chromium with a simulated host. If your browser is outside `/usr/bin/chromium`, set `CHROMIUM_PATH`.
+- Open `dist/demo-sprint.html` to try the filters and cards offline with fictional data. The demo stays outside the installation ZIP.
 
-Para validar en tu sitio, compara las tareas y los puntos visibles con el mismo tablero de Jira bajo la misma cuenta. Las pruebas automatizadas simulan las respuestas de Jira.
+To check a live connection, compare the visible issues and points with the same Jira board under the same account. Automated tests use simulated Jira responses.

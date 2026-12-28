@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Vista del sprint activo de un tablero de Jira Cloud. Solo lectura.",
+  "description": "Read-only view of the active sprint on a Jira Cloud board.",
+  "packageManager": "pnpm@12.30.1",
   "openchamber": {
     "apiVersion": 1,
     "engines": {
@@ -78,8 +79,8 @@
     "build": "node scripts/build.mjs",
     "test": "node --test --test-isolation=none tests/*.test.mjs",
     "check": "node scripts/check.mjs",
-    "bundle": "npm test && npm run build && node scripts/bundle.mjs",
-    "test:web": "npm run build && node tests/ui.cjs"
+    "bundle": "pnpm test && pnpm run build && node scripts/bundle.mjs",
+    "test:web": "pnpm run build && node tests/ui.cjs"
   },
   "devDependencies": {
     "@openchamber/sdk": "2.11.1",

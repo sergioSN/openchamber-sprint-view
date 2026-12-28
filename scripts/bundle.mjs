@@ -6,6 +6,8 @@ import { zipSync, unzipSync } from 'fflate'
 
 const files = [
   'package.json',
+  'README.md',
+  'README.es.md',
   'NOTICE',
   'panel/icon.svg',
   'panel/index.html',
