@@ -82,7 +82,9 @@ function metadata(config, catalog, warnings) {
 
 function issueOf(row, meta, warnings) {
   const f = row?.fields;
-  const key = text(row?.key);
+  const key = row?.key;
+  if (typeof key !== 'string' || key !== key.trim() || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(key))
+    throw invalid();
   const status = text(f?.status?.name);
   if (!key || !f || !status) throw invalid();
   const category = { new: 'todo', indeterminate: 'doing', done: 'done' }[

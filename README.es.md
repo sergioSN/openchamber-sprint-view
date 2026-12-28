@@ -2,7 +2,17 @@
 
 [English](README.md) · [Instalación](#instalar-sprint-view) · [Permisos](#permisos-de-lectura) · [Desarrollo](#desarrollo-y-comprobaciones)
 
-Prototipo 0.1.0 de solo lectura para OpenChamber 2.11.1 o posterior y Jira Software Cloud. Consulta el avance por tareas y puntos, filtra por persona y revisa los impedimentos desde el panel. Puedes instalar la extensión por sí sola. Cada usuario conecta su propia cuenta de Jira.
+Prototipo 0.1.1 de solo lectura para OpenChamber 2.11.1 o posterior y Jira Software Cloud. Consulta el avance por tareas y puntos, filtra por persona y revisa los impedimentos desde el panel. Puedes instalar la extensión por sí sola. Cada usuario conecta su propia cuenta de Jira.
+
+## Probar un sprint antes de conectar Jira
+
+Tras instalar la extensión, elige **Ver sprint de ejemplo** en la pantalla de conexión. En **Faro Digital**, cambia entre los dos sprints de muestra o filtra por persona. **Plataforma** no tiene sprint activo. **Salir del ejemplo** te devuelve al inicio. El recorrido usa datos ficticios sin consultar Jira. Conectar una cuenta con un Cloud ID válido abre su tablero real.
+
+## Llevar un enlace a Team Spaces
+
+Abre **WEB-142** en el ejemplo o una tarea válida en un tablero conectado. Comprueba el enlace antes de elegir **Copiar para Team Spaces**. Con datos reales, el dominio opcional debe corresponder al mismo sitio que tu **Cloud ID**. El panel no puede comprobar esa relación. En el ejemplo solo **WEB-142** ofrece un enlace, que apunta a una dirección reservada para la práctica.
+
+Se copia únicamente la URL de la tarea. Si la copia falla, copia la selección manualmente. Pégala en **Enlace a Jira u otra tarea** al crear o editar una tarea de Team Spaces. Revisa quién tiene acceso al tablero antes de guardar. El enlace puede revelar el sitio y la clave de la tarea. Compartir la URL no concede acceso a Jira. Borra el portapapeles al terminar. Puedes usar Sprint View de forma independiente.
 
 ## Si ya tienes la extensión Jira de pgquiles
 
@@ -12,7 +22,7 @@ Sprint View es independiente. Añade una vista del avance del equipo por tareas 
 
 ## Instalar Sprint View
 
-1. En OpenChamber, ve a **Ajustes → Extensiones → Añadir** y pega la URL Git del repositorio o selecciona `openchamber-sprint-view-0.1.0.zip` tras [compilarlo](#desarrollo-y-comprobaciones). Revisa la integración y confirma la instalación.
+1. En OpenChamber, ve a **Ajustes → Extensiones → Añadir** y pega la URL Git del repositorio o selecciona `openchamber-sprint-view-0.1.1.zip` tras [compilarlo](#desarrollo-y-comprobaciones). Revisa la integración y confirma la instalación.
 2. Con la sesión de Jira iniciada, abre `https://TU-SITIO.atlassian.net/_edge/tenant_info` sustituyendo TU-SITIO por el nombre de tu sitio. Copia el valor de `cloudId`, un identificador de tipo UUID.
 3. En **Ajustes → Extensiones → Sprint View**, pega el **Cloud ID**. Opcionalmente indica el dominio del mismo sitio, por ejemplo `equipo.atlassian.net`, para habilitar **Abrir en Jira**. Si quieres que se abra un tablero concreto, indica el número que sigue a `/boards/` en su URL.
 4. Si la política de tu organización lo permite, crea un [token de API de Atlassian con ámbitos](https://id.atlassian.com/manage-profile/security/api-tokens) para Jira. Selecciona solo los permisos de lectura indicados abajo. Consulta la [guía de Atlassian](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/) para crear o revocar el token.
@@ -69,6 +79,6 @@ pnpm run test:web
 
 - `pnpm run bundle` prueba el cliente, compila el panel, actualiza los avisos de licencia, valida el paquete con el SDK y escribe el ZIP instalable y su suma SHA-256 en `dist/`.
 - `pnpm run test:web` comprueba la interfaz con Chromium y un anfitrión simulado. Si el navegador está fuera de `/usr/bin/chromium`, indica su ruta en `CHROMIUM_PATH`.
-- Abre `dist/demo-sprint.html` para probar filtros y tarjetas sin conexión con datos ficticios. El modo de demostración se genera fuera del ZIP instalable.
+- Abre `dist/demo-sprint.html` para probar filtros y tarjetas sin conexión con datos ficticios. Este HTML independiente usa el mismo ejemplo que el ZIP instalable.
 
 Para validar en tu sitio, compara las tareas y los puntos visibles con el mismo tablero de Jira bajo la misma cuenta. Las pruebas automatizadas simulan las respuestas de Jira.

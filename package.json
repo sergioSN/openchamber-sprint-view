@@ -1,6 +1,6 @@
 {
   "name": "openchamber-sprint-view",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Read-only view of the active sprint on a Jira Cloud board.",
@@ -42,8 +42,8 @@
             {
               "id": "site",
               "type": "text",
-              "label": "Dominio para abrir tareas (opcional)",
-              "description": "Ejemplo: equipo.atlassian.net. Se utiliza únicamente al pulsar Abrir en Jira."
+              "label": "Dominio de los enlaces (opcional)",
+              "description": "Usa el mismo sitio que el Cloud ID, por ejemplo equipo.atlassian.net. Se utiliza para mostrar, abrir y copiar enlaces a tareas."
             },
             {
               "id": "board-id",

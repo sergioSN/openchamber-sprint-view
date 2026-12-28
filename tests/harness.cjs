@@ -119,6 +119,8 @@ async function mount(page, opts = {}) {
     if (type === 'hello') return ready();
     if (!id) return null;
     const result = (data) => host({ type: 'result', id, ...data });
+    if (type === 'clipboard-write' && opts.denyClipboard?.())
+      return result({ ok:false, code:'NOT_GRANTED', error:'Clipboard unavailable' });
     if (type !== 'request') return result({ ok: true });
     requests.push(payload);
     if (!connected)
@@ -182,6 +184,18 @@ async function mount(page, opts = {}) {
     settings = { ...settings, ...patch };
     return send({ type: 'settings', payload: { settings } });
   };
+  // Host switches twice in one turn, ending on the same connection label.
+  const recycle = () => {
+    const changes = [];
+    for (let i=0; i<2; ++i) {
+      connected = !connected;
+      changes.push(host({ type: 'connection', payload: { connection: connection() } }));
+    }
+    return page.evaluate(updates => {
+      const target = document.querySelector('iframe').contentWindow;
+      for (const data of updates) target.postMessage(data, '*');
+    }, changes);
+  };
   return {
     frame,
     requests,
@@ -190,6 +204,7 @@ async function mount(page, opts = {}) {
     blocked,
     setConnected,
     setSettings,
+    recycle,
     disconnect: () => setConnected(false),
     reconnect: () => setConnected(true),
   };
