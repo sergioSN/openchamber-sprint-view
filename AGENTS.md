@@ -1,7 +1,7 @@
 # Sprint View for OpenChamber
 
 Use [ai-de-harness](.harness-lock.json) at the pinned revision. Follow the
-[Codex Cloud startup guide](https://github.com/sergioSN/opencode-harness/blob/2fc102b0b38821e7d36a834b25404d8d586189f7/docs/codex.md#start-each-codex-cloud-task)
+[Codex Cloud startup guide](https://github.com/sergioSN/opencode-harness/blob/e429e65ebe581e1d195b3e046e2c8f3256326ac9/docs/codex.md#start-each-codex-cloud-task)
 and read the shared rules before editing. Use `ship-change` for substantial changes.
 
 - Keep Sprint View installable independently. It uses OpenChamber's SDK and individual credentials managed by the host. Only issue GET requests to the configured Jira Cloud site through the SDK. Keep the demo offline.
